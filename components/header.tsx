@@ -37,20 +37,20 @@ export function Header({ channel, categories }: { channel: ChannelConfig; catego
 
   return (
     <header className="sticky mt-2 top-0 z-40 border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5 xl:px-8">
-        <div className="flex shrink-0 items-center gap-3 lg:flex-1">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 xl:px-8">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:flex-1">
           <button
             type="button"
             aria-label="মেনু"
             onClick={() => setMenuOpen(true)}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-bg text-ink"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-bg text-ink sm:h-9 sm:w-9"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
               <path d="M4 7h16M4 12h10M4 17h16" />
             </svg>
           </button>
 
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+          <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             {channel.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded logo
               <img src={channel.logoUrl} alt={channel.name} className="h-10 w-10 rounded-full  object-contain p-0.5" />
@@ -97,13 +97,16 @@ export function Header({ channel, categories }: { channel: ChannelConfig; catego
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex items-center gap-2 rounded-full bg-amber px-4 py-2.5 text-sm font-semibold text-white"
+            className="flex items-center gap-2 rounded-full bg-amber px-3 py-2.5 text-sm font-semibold text-white min-[400px]:px-4"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 7h12l-1 13H7L6 7Z" />
               <path d="M9 7a3 3 0 0 1 6 0" />
             </svg>
-            কার্ট
+            {/* Hidden below 400px — at narrow phone widths (320-390px) this
+                label was the difference between this row fitting next to
+                the hamburger/logo and wrapping onto its own awkward row. */}
+            <span className="hidden min-[400px]:inline">কার্ট</span>
             {count > 0 && (
               <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-leaf-deep px-1.5 text-xs font-bold text-[var(--cta-text)]">
                 {count}
