@@ -78,7 +78,7 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
         role="dialog"
         aria-modal="true"
         aria-label={product.name}
-        className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-card bg-surface p-5 sm:rounded-card"
+        className="relative max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-card bg-surface p-5 sm:max-w-5xl sm:rounded-card sm:p-8"
       >
         <button
           type="button"
@@ -89,11 +89,12 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
           ×
         </button>
 
-        <div className="relative mx-auto mb-3 aspect-square w-full max-w-[220px] overflow-hidden rounded-xl bg-leaf-soft">
-          <ProductArt name={product.name} categoryName={category?.name ?? null} thumbnailUrl={activeImage} />
-        </div>
+        <div className="sm:flex sm:gap-6">
+          <div className="relative mx-auto mb-3 aspect-square w-full max-w-[220px] overflow-hidden rounded-xl bg-leaf-soft sm:mx-0 sm:mb-0 sm:w-96 sm:max-w-none sm:flex-shrink-0">
+            <ProductArt name={product.name} categoryName={category?.name ?? null} thumbnailUrl={activeImage} />
+          </div>
 
-        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 sm:flex-1">
           <div className="flex flex-wrap gap-2">
             {category && (
               <span className="w-fit rounded-md bg-leaf-soft px-2 py-0.5 text-sm font-semibold text-leaf-deep">
@@ -142,6 +143,7 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
           >
             বিস্তারিত দেখুন
           </Link>
+          </div>
         </div>
       </div>
     </div>
