@@ -57,7 +57,7 @@ export function HeroBanner({
               <img key={s.image + i} src={s.image} alt="" className="h-full w-full shrink-0 object-cover" />
             ))}
           </div>
-          <div className="absolute inset-0 bg-black/35" />
+          <div className="absolute inset-0 " />
         </div>
       )}
 

@@ -78,22 +78,20 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       </CategoryScroller>
 
       {priceBounds && (
-        <div className="flex justify-end">
-          <FilterDrawer
-            // Forces a remount (fresh internal state, dropdown closed)
-            // whenever the category or search changes — otherwise this
-            // Client Component keeps its old minVal/maxVal across a soft
-            // Link navigation even though its bounds/initial props just
-            // changed underneath it.
-            key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}`}
-            bounds={priceBounds}
-            initialMin={minPrice ?? priceBounds.min}
-            initialMax={maxPrice ?? priceBounds.max}
-            categoryId={searchParams.category}
-            search={searchParams.search}
-            active={minPrice !== undefined || maxPrice !== undefined}
-          />
-        </div>
+        <FilterDrawer
+          // Forces a remount (fresh internal state, dropdown closed)
+          // whenever the category or search changes — otherwise this
+          // Client Component keeps its old minVal/maxVal across a soft
+          // Link navigation even though its bounds/initial props just
+          // changed underneath it.
+          key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}`}
+          bounds={priceBounds}
+          initialMin={minPrice ?? priceBounds.min}
+          initialMax={maxPrice ?? priceBounds.max}
+          categoryId={searchParams.category}
+          search={searchParams.search}
+          active={minPrice !== undefined || maxPrice !== undefined}
+        />
       )}
 
       <h1 className="font-display text-xl">{title}</h1>
