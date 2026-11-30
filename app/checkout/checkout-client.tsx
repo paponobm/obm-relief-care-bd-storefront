@@ -837,12 +837,12 @@ export function CheckoutClient({
           <h2 className="font-display mb-3 text-lg">ডেলিভারি তথ্য</h2>
           <div className="mb-3 flex flex-col gap-1">
             <label className="text-sm font-semibold">
-              আপনার নাম <i className="text-danger">*</i>
+             নাম <i className="text-danger">*</i>
             </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="যেমন: রহিম উদ্দিন"
+              placeholder="নাম"
               className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink outline-none focus:border-leaf"
             />
           </div>
@@ -854,7 +854,7 @@ export function CheckoutClient({
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
               inputMode="numeric"
-              placeholder="01XXXXXXXXX"
+              placeholder="ফোন নম্বর"
               className="num rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink outline-none focus:border-leaf"
             />
           </div>

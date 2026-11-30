@@ -178,7 +178,7 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
   return (
     <section id="customer-reviews" className="mt-5">
       <h2 className="mb-3 font-bold text-2xl">
-        কাস্টমারদের <span className="text-amber">অভিজ্ঞতা</span>
+        কাস্টমারদের <span className="text-leaf">অভিজ্ঞতা</span>
       </h2>
       <div ref={trackRef} className="scrollbar-none flex gap-3 overflow-x-auto px-6 pb-3 pt-2">
         {looped.map((r, i) => (

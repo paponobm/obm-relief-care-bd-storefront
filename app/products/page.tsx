@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductsGrid } from "@/components/products-grid";
-import { PriceRangeSlider } from "@/components/price-range-slider";
+import { FilterDrawer } from "@/components/filter-drawer";
+import { CategoryScroller } from "@/components/category-scroller";
 import { getCategories, getPriceBounds, getProducts } from "@/lib/store";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -54,7 +55,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <div className="flex flex-col gap-4">
-      <nav className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+      <CategoryScroller>
         <Link
           href="/products"
           className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
@@ -74,21 +75,25 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             {c.name}
           </Link>
         ))}
-      </nav>
+      </CategoryScroller>
 
       {priceBounds && (
-        <PriceRangeSlider
-          // Forces a remount (fresh internal state) whenever the category
-          // or search changes — otherwise this Client Component keeps its
-          // old minVal/maxVal across a soft Link navigation even though its
-          // bounds/initial props just changed underneath it.
-          key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}`}
-          bounds={priceBounds}
-          initialMin={minPrice ?? priceBounds.min}
-          initialMax={maxPrice ?? priceBounds.max}
-          categoryId={searchParams.category}
-          search={searchParams.search}
-        />
+        <div className="flex justify-end">
+          <FilterDrawer
+            // Forces a remount (fresh internal state, dropdown closed)
+            // whenever the category or search changes — otherwise this
+            // Client Component keeps its old minVal/maxVal across a soft
+            // Link navigation even though its bounds/initial props just
+            // changed underneath it.
+            key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}`}
+            bounds={priceBounds}
+            initialMin={minPrice ?? priceBounds.min}
+            initialMax={maxPrice ?? priceBounds.max}
+            categoryId={searchParams.category}
+            search={searchParams.search}
+            active={minPrice !== undefined || maxPrice !== undefined}
+          />
+        </div>
       )}
 
       <h1 className="font-display text-xl">{title}</h1>

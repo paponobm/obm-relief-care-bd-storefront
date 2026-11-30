@@ -25,12 +25,13 @@ import { QuickViewTrigger } from "./quick-view-trigger";
 // করুন" button (not MiniAddToCart's post-add stepper) — this narrow row has
 // no room for a stepper, and quantity is already adjustable in the cart list
 // right above this row.
-function SuggestionCard({ product }: { product: PublicProduct }) {
+function SuggestionCard({ product, list }: { product: PublicProduct; list?: PublicProduct[] }) {
   const { add } = useCart();
   return (
     <div className="flex w-full items-center gap-2.5 overflow-hidden rounded-card border border-line bg-surface p-2">
       <QuickViewTrigger
         product={product}
+        list={list}
         className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-leaf-soft"
       >
         <ProductArt
@@ -41,7 +42,7 @@ function SuggestionCard({ product }: { product: PublicProduct }) {
         />
       </QuickViewTrigger>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <QuickViewTrigger product={product} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
+        <QuickViewTrigger product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
           {product.name}
         </QuickViewTrigger>
         <div className="flex items-center justify-between gap-2">
@@ -505,7 +506,7 @@ export function CartDrawer({
                   <div ref={suggestionsScrollRef} className="scrollbar-none flex gap-2.5 overflow-x-auto pb-1">
                     {suggestions.map((p) => (
                       <div key={p.productId} className="w-[240px] shrink-0">
-                        <SuggestionCard product={p} />
+                        <SuggestionCard product={p} list={suggestions} />
                       </div>
                     ))}
                   </div>
@@ -696,7 +697,7 @@ export function CartDrawer({
                   <div ref={suggestionsScrollRef} className="scrollbar-none flex gap-2.5 overflow-x-auto pb-1">
                     {suggestions.map((p) => (
                       <div key={p.productId} className="w-[240px] shrink-0">
-                        <SuggestionCard product={p} />
+                        <SuggestionCard product={p} list={suggestions} />
                       </div>
                     ))}
                   </div>

@@ -59,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     quantityDiscounts: [],
     deliveryCharge: null,
     coupons: [],
+    brands: [],
   }));
   const categories = await getCategories().catch(() => []);
 

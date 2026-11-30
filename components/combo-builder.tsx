@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ProductArt } from "./product-art";
-import { bnTaka, COUNTRY_FLAGS, importCountry } from "./product-deal-card";
+import { bnTaka, importCountry } from "./product-deal-card";
+import { CountryFlag } from "./country-flag";
 import { useCart } from "@/lib/cart";
 import { bn, bnToNumber } from "@/lib/bn-digits";
 import type { ComboTier, PublicCategory, PublicProduct } from "@/lib/store";
@@ -499,7 +500,7 @@ export function ComboBuilder({
                       <small className="block truncate text-sm text-muted">
                         {e.origin && (
                           <>
-                            {COUNTRY_FLAGS[e.origin] ? `${COUNTRY_FLAGS[e.origin]} ` : ""}
+                            <CountryFlag country={e.origin} className="mr-1 inline-block h-3 w-4 rounded-[2px] object-cover align-middle" />
                             {e.origin}
                             {e.slogan ? " · " : ""}
                           </>

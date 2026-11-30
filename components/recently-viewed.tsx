@@ -14,17 +14,18 @@ import { Spinner } from "./spinner";
 // Image on the left, name/price/buy-control on the right — this section's
 // own card design, deliberately separate from ProductDealCard (which stays
 // untouched for Flash Deal and the homepage's সকল পণ্য grid).
-function RecentlyViewedCard({ product }: { product: PublicProduct }) {
+function RecentlyViewedCard({ product, list }: { product: PublicProduct; list?: PublicProduct[] }) {
   return (
     <div className="flex h-full w-full items-center gap-3 overflow-hidden rounded-card border border-line bg-surface p-2.5">
       <QuickViewTrigger
         product={product}
+        list={list}
         className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-leaf-soft"
       >
         <ProductArt name={product.name} categoryName={product.category?.name ?? null} thumbnailUrl={product.thumbnailUrl} />
       </QuickViewTrigger>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <QuickViewTrigger product={product} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
+        <QuickViewTrigger product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
           {product.name}
         </QuickViewTrigger>
 
@@ -97,7 +98,7 @@ export function RecentlyViewed() {
     return (
       <section className="mt-5">
         <h2 className="mb-3 font-bold text-2xl">
-          সম্প্রতি <span className="text-amber">দেখেছেন</span>
+          সম্প্রতি <span className="text-leaf">দেখেছেন</span>
         </h2>
         <div className="flex justify-center py-6">
           <Spinner />
@@ -111,12 +112,12 @@ export function RecentlyViewed() {
   return (
     <section className="mt-5">
       <h2 className="mb-3 font-bold text-2xl">
-        সম্প্রতি <span className="text-amber">দেখেছেন</span>
+        সম্প্রতি <span className="text-leaf">দেখেছেন</span>
       </h2>
       <div className="flex gap-3 overflow-x-auto pb-3">
         {items.map((p) => (
           <div key={p.productId} className="w-[260px] shrink-0 sm:w-[300px]">
-            <RecentlyViewedCard product={p} />
+            <RecentlyViewedCard product={p} list={items ?? undefined} />
           </div>
         ))}
       </div>

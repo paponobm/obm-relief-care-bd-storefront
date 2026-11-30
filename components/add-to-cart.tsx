@@ -175,7 +175,7 @@ export function AddToCart({
         </div>
       </div>
 
-      <ul className="flex flex-col gap-1 text-sm text-muted">
+      <ul className="flex flex-col gap-1 text-sm  ">
         {specBullets.map((s, i) => (
           <li key={i}>
             {s.key}: {s.value}
@@ -184,12 +184,6 @@ export function AddToCart({
         <li>১০০% আসল, সিল করা প্যাকেট</li>
         <li>ক্যাশ অন ডেলিভারি</li>
       </ul>
-
-      <p
-        className={`text-sm font-semibold text-leaf-deep`}
-      >
-        স্টকে আছে
-      </p>
 
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -226,6 +220,8 @@ export function AddToCart({
         </svg>
         এই পণ্য নিয়ে হোয়াটসঅ্যাপে জিজ্ঞেস করুন
       </a>
+
+      {product.shortDescription && <p className="text-sm font-medium font-display">{product.shortDescription}</p>}
     </div>
   );
 }

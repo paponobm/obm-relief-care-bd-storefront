@@ -27,7 +27,7 @@ export function FlashDeal({ config }: { config: FlashSaleConfig }) {
       <div className=" flex gap-3 overflow-x-auto pb-3">
         {config.items.map((p) => (
           <div key={p.productId} className="w-[168px] shrink-0 sm:w-[200px]">
-            <ProductDealCard product={p} />
+            <ProductDealCard product={p} list={config.items} />
           </div>
         ))}
       </div>

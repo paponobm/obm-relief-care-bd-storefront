@@ -69,7 +69,7 @@ export default async function HealthTipPage({ params }: { params: { index: strin
           <div className="flex gap-3 overflow-x-auto pb-3">
             {related.map((p) => (
               <div key={p.productId} className="w-[168px] shrink-0 sm:w-[200px]">
-                <ProductDealCard product={p} />
+                <ProductDealCard product={p} list={related} />
               </div>
             ))}
           </div>

@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
       {product.description && (
         <div
-          className="rich-content text-sm text-muted"
+          className="rich-content text-sm font-sans text-display"
           dangerouslySetInnerHTML={{ __html: product.description }}
         />
       )}

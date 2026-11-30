@@ -8,6 +8,7 @@ import { AllProductsGrid } from "@/components/all-products-grid";
 import { Reviews } from "@/components/reviews";
 import { HealthTips } from "@/components/health-tips";
 import { RecentlyViewed } from "@/components/recently-viewed";
+import { BrandsSection } from "@/components/brands-section";
 import { getCategories, getChannelConfig, getFlashSale, getHealthTips, getProducts, getReviews, STORE_NAME } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -97,7 +98,9 @@ export default async function HomePage() {
 
       <section>
         <div className="mb-3 mt-7 flex items-baseline justify-between">
-          <h2 className="font-display font-bold  text-2xl">সকল পণ্য</h2>
+          <h2 className="font-display font-bold  text-2xl">
+            সকল <span className="text-leaf">পণ্য</span>
+          </h2>
           <Link href="/products" className="font-semibold text-leaf">
             সব পণ্য দেখুন →
           </Link>
@@ -112,6 +115,8 @@ export default async function HomePage() {
       <Reviews reviews={reviews} />
 
       <HealthTips tips={healthTips} />
+
+      <BrandsSection brands={channel?.brands ?? []} />
 
       <RecentlyViewed />
 

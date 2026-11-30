@@ -1,11 +1,12 @@
 import { ProductArt } from "./product-art";
 import type { PublicProduct } from "@/lib/store";
 import { bn } from "@/lib/bn-digits";
-import { bnTaka, COUNTRY_FLAGS, importCountry } from "./product-deal-card";
+import { bnTaka, importCountry } from "./product-deal-card";
 import { MiniAddToCart } from "./mini-add-to-cart";
 import { QuickViewTrigger } from "./quick-view-trigger";
+import { CountryFlag } from "./country-flag";
 
-export function ProductCard({ product }: { product: PublicProduct }) {
+export function ProductCard({ product, list }: { product: PublicProduct; list?: PublicProduct[] }) {
   const discount =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
@@ -40,7 +41,7 @@ const country = importCountry(product);
     // </Link>
     
     <div className="flex h-full w-full flex-col overflow-hidden rounded-card border border-line bg-surface">
-      <QuickViewTrigger product={product} className="relative block aspect-square w-full bg-leaf-soft">
+      <QuickViewTrigger product={product} list={list} className="relative block aspect-square w-full bg-leaf-soft">
         {discount !== 0 && (
           <span className="num absolute left-2 top-2 z-10 rounded-md bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
             -{bn(Math.abs(discount))}%
@@ -48,14 +49,14 @@ const country = importCountry(product);
         )}
         {country && (
           <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-xs font-semibold text-ink">
-            {COUNTRY_FLAGS[country] ? `${COUNTRY_FLAGS[country]} ` : ""}
+            <CountryFlag country={country} />
             {country}
           </span>
         )}
         <ProductArt name={product.name} categoryName={product.category?.name ?? null} thumbnailUrl={product.thumbnailUrl} />
       </QuickViewTrigger>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <QuickViewTrigger product={product} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
+        <QuickViewTrigger product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
           {product.name}
         </QuickViewTrigger>
         {product.slogan && <p className="line-clamp-1 text-xs text-muted mb-3">{product.slogan}</p>}
@@ -87,6 +88,7 @@ const country = importCountry(product);
           // goes to the full product page, same as any other product.
           <QuickViewTrigger
             product={product}
+            list={list}
             className="block w-full select-none rounded-lg border border-leaf bg-transparent py-1.5 text-center text-md font-semibold text-leaf"
           >
             {product.variantOptionLabel

@@ -25,7 +25,7 @@ export default async function FlashDealPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {flashSale.items.map((p) => (
-            <ProductCard key={p.productId} product={p} />
+            <ProductCard key={p.productId} product={p} list={flashSale.items} />
           ))}
         </div>
       )}

@@ -43,7 +43,7 @@ export function HealthTips({ tips }: { tips: HealthTip[] }) {
   return (
     <section id="health-tips" className="mt-5">
       <h2 className="mb-3 font-bold text-2xl">
-        স্বাস্থ্য <span className="text-amber">টিপস</span>
+        স্বাস্থ্য <span className="text-leaf">টিপস</span>
       </h2>
       <div className=" flex gap-3 overflow-x-auto pb-3">
         {tips.map((t, i) => (

@@ -4,7 +4,8 @@ import { useState } from "react";
 import { AddToCart } from "./add-to-cart";
 import { ProductGallery } from "./product-gallery";
 import { bn } from "@/lib/bn-digits";
-import { bnTaka, COUNTRY_FLAGS } from "./product-deal-card";
+import { bnTaka } from "./product-deal-card";
+import { CountryFlag } from "./country-flag";
 import type { PublicProduct } from "@/lib/store";
 
 // Pulled out of the product page (a server component) only so the gallery
@@ -44,7 +45,7 @@ export function ProductDetailGrid({
           )}
           {origin && (
             <span className="inline-flex w-fit items-center gap-1 rounded-md bg-amber-soft px-2 py-0.5 text-sm font-semibold text-amber-deep">
-              {COUNTRY_FLAGS[origin] ? `${COUNTRY_FLAGS[origin]} ` : ""}
+              <CountryFlag country={origin} />
               {origin}-এ তৈরি
             </span>
           )}

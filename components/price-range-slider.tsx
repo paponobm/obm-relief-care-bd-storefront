@@ -58,7 +58,7 @@ export function PriceRangeSlider({
     "[&::-moz-range-thumb]:bg-amber-deep";
 
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div>
       <h2 className="mb-3 font-semibold text-ink">দাম অনুযায়ী ফিল্টার</h2>
       <div className="relative h-4">
         <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line" />

@@ -60,6 +60,14 @@ export interface SocialLink {
   url: string;
 }
 
+// One card in the homepage's "আমাদের ব্র্যান্ড" row — a logo that links out
+// to that brand's own website.
+export interface Brand {
+  name: string;
+  logoUrl: string;
+  link: string;
+}
+
 export interface ChannelConfig {
   name: string;
   logoUrl: string | null;
@@ -95,6 +103,9 @@ export interface ChannelConfig {
   // and the spendingRewards discount, not both. Empty means no code ever
   // matches anything.
   coupons: Coupon[];
+  // The homepage's "আমাদের ব্র্যান্ড" logo row — Settings → Social & Contact.
+  // Empty means that section doesn't render.
+  brands: Brand[];
 }
 
 export interface Coupon {
@@ -147,6 +158,7 @@ export interface PublicProduct {
   brand: { id: string; name: string } | null;
   inStock: boolean;
   slogan: string | null;
+  shortDescription: string | null;
   specifications: ProductSpecification[] | null;
   // "কার জন্য" tags (e.g. "পরিবারের জন্য") — admin-set in Specifications /
   // Key Features, multi-select. Powers the combo builder's "কম্বোটা কার

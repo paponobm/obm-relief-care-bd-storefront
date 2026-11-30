@@ -69,7 +69,7 @@ export function ProductsGrid({
     <div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((p) => (
-          <ProductCard key={p.productId} product={p} />
+          <ProductCard key={p.productId} product={p} list={items} />
         ))}
       </div>
       {error && <p className="mt-3 text-center text-sm text-danger">{error}</p>}
