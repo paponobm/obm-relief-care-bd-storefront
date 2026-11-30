@@ -50,10 +50,16 @@ function RecentlyViewedCard({ product, list }: { product: PublicProduct; list?: 
         {product.hasVariants ? (
           <Link
             href={`/product/${product.slug}`}
-            className="mt-0.5 w-fit rounded-lg border border-orange bg-transparent px-3 py-1 text-center text-xs font-semibold text-leaf"
+            className="mt-0.5 w-fit rounded-lg border border-orange bg-transparent px-3 py-1 text-center leading-tight"
           >
-            {product.variantOptionLabel ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}` : "ভ্যারিয়েন্ট"}{" "}
-            · বাছুন
+            <span className="block text-xs font-semibold text-leaf">
+              {product.variantOptionLabel
+                ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}`
+                : "ভ্যারিয়েন্ট"}
+            </span>
+            <span className="block text-[10px] text-muted">
+              সিলেক্ট করে + কার্টে যোগ করুন
+            </span>
           </Link>
         ) : (
           <MiniAddToCart product={product} />

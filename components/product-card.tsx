@@ -89,12 +89,16 @@ const country = importCountry(product);
           <QuickViewTrigger
             product={product}
             list={list}
-            className="block w-full select-none rounded-lg border border-leaf bg-transparent py-1.5 text-center text-md font-semibold text-leaf"
+            className="block w-full select-none rounded-lg border border-leaf bg-transparent py-1.5 text-center leading-tight"
           >
-            {product.variantOptionLabel
-              ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}`
-              : "ভ্যারিয়েন্ট"}{" "}
-            · বাছুন
+            <span className="block text-md font-semibold text-leaf">
+              {product.variantOptionLabel
+                ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}`
+                : "ভ্যারিয়েন্ট"}
+            </span>
+            <span className="block text-xs text-muted">
+              সিলেক্ট করে পছন্দের {product.variantOptionLabel ?? "ভ্যারিয়েন্ট"} কিনুন
+            </span>
           </QuickViewTrigger>
         ) : (
           <MiniAddToCart product={product} />
