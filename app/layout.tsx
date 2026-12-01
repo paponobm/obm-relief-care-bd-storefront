@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // dedupes identical fetches within one render, so this isn't a second
   // network round trip. Falls back to no custom icon (Next's default) if
   // the admin hasn't set a logo yet or the API is briefly unreachable.
-  const channel = await getChannelConfig().catch(() => ({ logoUrl: null }));
+  const channel = await getChannelConfig().catch(() => ({ logoUrl: null, googleSiteVerification: null }));
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -26,6 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description: DEFAULT_DESCRIPTION,
     icons: channel.logoUrl
       ? { icon: channel.logoUrl, shortcut: channel.logoUrl, apple: channel.logoUrl }
+      : undefined,
+    // Settings → Marketing & SEO — Google Search Console's HTML-tag
+    // verification method, rendered as <meta name="google-site-verification">.
+    verification: channel.googleSiteVerification
+      ? { google: channel.googleSiteVerification }
       : undefined,
     openGraph: {
       type: "website",
@@ -60,6 +66,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     deliveryCharge: null,
     coupons: [],
     brands: [],
+    googleAnalyticsId: null,
+    metaPixelId: null,
+    googleTagManagerId: null,
+    googleSiteVerification: null,
   }));
   const categories = await getCategories().catch(() => []);
 
@@ -69,6 +79,68 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-bg text-ink antialiased">
+        {/* Settings → Marketing & SEO — each script only loads when its own
+            ID is actually set; admins can run GTM, GA4 and the Meta Pixel
+            independently or together. */}
+        {channel.googleTagManagerId && (
+          <>
+            <Script id="gtm-init" strategy="afterInteractive">
+              {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','${channel.googleTagManagerId}');`}
+            </Script>
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${channel.googleTagManagerId}`}
+                height="0"
+                width="0"
+                style={{ display: "none", visibility: "hidden" }}
+              />
+            </noscript>
+          </>
+        )}
+        {channel.googleAnalyticsId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${channel.googleAnalyticsId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${channel.googleAnalyticsId}');`}
+            </Script>
+          </>
+        )}
+        {channel.metaPixelId && (
+          <>
+            <Script id="meta-pixel-init" strategy="afterInteractive">
+              {`!function(f,b,e,v,n,t,s)
+                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];
+                s.parentNode.insertBefore(t,s)}(window, document,'script',
+                'https://connect.facebook.net/en_US/fbevents.js');
+                fbq('init', '${channel.metaPixelId}');
+                fbq('track', 'PageView');`}
+            </Script>
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Meta's documented noscript pixel fallback */}
+              <img
+                height="1"
+                width="1"
+                style={{ display: "none" }}
+                src={`https://www.facebook.com/tr?id=${channel.metaPixelId}&ev=PageView&noscript=1`}
+                alt=""
+              />
+            </noscript>
+          </>
+        )}
         <ThemeProvider>
           <CartProvider quantityDiscounts={channel.quantityDiscounts}>
             <Header channel={channel} categories={categories} />

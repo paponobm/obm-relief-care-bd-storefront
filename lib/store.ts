@@ -106,6 +106,13 @@ export interface ChannelConfig {
   // The homepage's "আমাদের ব্র্যান্ড" logo row — Settings → Social & Contact.
   // Empty means that section doesn't render.
   brands: Brand[];
+  // Settings → Marketing & SEO — this channel's own tracking/verification
+  // IDs. Each script/tag only loads on the storefront when its own ID is
+  // set, same honesty rule as every other optional config above.
+  googleAnalyticsId: string | null;
+  metaPixelId: string | null;
+  googleTagManagerId: string | null;
+  googleSiteVerification: string | null;
 }
 
 export interface Coupon {

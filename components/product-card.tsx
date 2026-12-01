@@ -97,7 +97,7 @@ const country = importCountry(product);
                 : "ভ্যারিয়েন্ট"}
             </span>
             <span className="block text-xs text-muted">
-              সিলেক্ট করে পছন্দের {product.variantOptionLabel ?? "ভ্যারিয়েন্ট"} কিনুন
+              সিলেক্ট করে + কার্টে যোগ করুন
             </span>
           </QuickViewTrigger>
         ) : (
