@@ -832,6 +832,12 @@ export function CheckoutClient({
         ← কেনাকাটা চালিয়ে যান
       </Link>
 
+      <h1 className="font-display text-center text-xl sm:text-2xl ">
+        ক্যাশ অন ডেলিভারিতে অর্ডার করতে
+        <br />
+        আপনার তথ্য দিন
+      </h1>
+
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-card bg-surface p-5">
           <h2 className="font-display mb-3 text-lg">ডেলিভারি তথ্য</h2>
@@ -875,7 +881,7 @@ export function CheckoutClient({
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              rows={2}
+              rows={1}
               placeholder="যেমন: বিকেলে ডেলিভারি দিন"
               className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink outline-none focus:border-leaf"
             />
@@ -1188,7 +1194,7 @@ export function CheckoutClient({
           <button
             type="submit"
             disabled={submitting || items.length === 0}
-            className="num mt-2 w-full rounded-xl bg-amber py-3.5 font-bold text-white disabled:opacity-50"
+            className="num mt-2 w-full rounded-xl bg-amber py-3.5 font-bold text-white disabled:opacity-50 disabled:animate-none animate-pulse-zoom"
           >
             {submitting ? "অর্ডার হচ্ছে…" : `অর্ডার কনফার্ম করুন · ${bnTaka(finalTotal)}`}
           </button>
@@ -1204,16 +1210,18 @@ export function CheckoutClient({
             </a>
           )}
 
-          <p className="mt-2 flex items-center gap-2 text-xs text-muted">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
-              <rect x="2" y="6" width="20" height="12" rx="2" />
-              <circle cx="12" cy="12" r="2.5" />
-            </svg>
-            পেমেন্ট: ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন . 
-            <Link href="/policy" className="font-semibold text-leaf underline">
+          <div className="mt-2 text-xs text-muted">
+            <p className="flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+              পেমেন্ট: ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন।
+            </p>
+            <Link href="/policy" className="mt-1 block text-center font-semibold text-leaf underline">
               রিটার্ন নীতি
             </Link>
-          </p>
+          </div>
           {/* <p className="mt-1.5 text-xs text-muted">
             ভাঙা, ভুল বা মেয়াদোত্তীর্ণ পণ্য এলে বদলে দেব ·{" "}
             <Link href="/policy" className="font-semibold text-leaf underline">

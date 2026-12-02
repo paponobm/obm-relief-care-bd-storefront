@@ -10,7 +10,7 @@ export function BrandsSection({ brands }: { brands: Brand[] }) {
 
   return (
     <section className="mt-5">
-      <h2 className="mb-3 font-bold text-2xl">
+      <h2 className="mb-8 font-bold text-2xl">
         আমাদের <span className="text-leaf">ব্র্যান্ড</span>
       </h2>
       <div className="flex items-center justify-center gap-4 overflow-x-auto pb-3">

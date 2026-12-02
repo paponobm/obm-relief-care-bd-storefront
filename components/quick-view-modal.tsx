@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AddToCart } from "./add-to-cart";
 import { ProductArt } from "./product-art";
 import { bn } from "@/lib/bn-digits";
@@ -26,6 +26,12 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
   // below swaps it to whichever variant is picked (when that variant has
   // its own photo).
   const [activeImage, setActiveImage] = useState<string | null>(null);
+  // Tracks whether this open modal has pushed its own history entry, so the
+  // phone's hardware/gesture back button closes the modal instead of
+  // leaving the page underneath it — without this, the modal has no history
+  // entry of its own and "back" jumps straight to whatever page was open
+  // before this one (e.g. the homepage).
+  const pushedHistoryRef = useRef(false);
 
   useEffect(() => {
     function onQuickView(e: Event) {
@@ -33,6 +39,10 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
       setProduct(p);
       setList(l && l.length > 1 ? l : null);
       setActiveImage(p.thumbnailUrl);
+      if (!pushedHistoryRef.current) {
+        window.history.pushState({ quickView: true }, "");
+        pushedHistoryRef.current = true;
+      }
     }
     window.addEventListener("relief-care:quick-view", onQuickView);
     return () => window.removeEventListener("relief-care:quick-view", onQuickView);
@@ -44,10 +54,27 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
     // the new page, since it lives in the root layout and never unmounts
     // on its own across a route change.
     function onClose() {
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        window.history.back();
+      }
       setProduct(null);
     }
     window.addEventListener("relief-care:close-quick-view", onClose);
     return () => window.removeEventListener("relief-care:close-quick-view", onClose);
+  }, []);
+
+  // The actual back-button/gesture handler — closes the modal instead of
+  // letting the browser leave the page it's layered on top of.
+  useEffect(() => {
+    function onPopState() {
+      if (!pushedHistoryRef.current) return;
+      pushedHistoryRef.current = false;
+      setProduct(null);
+      setList(null);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   // Background stays put behind the drawer elsewhere on this site, but a
@@ -77,6 +104,10 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
   if (!product) return null;
 
   function close() {
+    if (pushedHistoryRef.current) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+    }
     setProduct(null);
     setList(null);
   }
@@ -109,33 +140,6 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
       aria-hidden
       className="fixed inset-0 z-[95] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
     >
-      {showPrev && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            goTo(index - 1);
-          }}
-          aria-label="আগের পণ্য"
-          className="fixed left-2 top-1/2 z-[96] grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-surface text-xl text-ink shadow-lg sm:left-4"
-        >
-          ‹
-        </button>
-      )}
-      {showNext && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            goTo(index + 1);
-          }}
-          aria-label="পরের পণ্য"
-          className="fixed right-2 top-1/2 z-[96] grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-surface text-xl text-ink shadow-lg sm:right-4"
-        >
-          ›
-        </button>
-      )}
-
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -153,16 +157,51 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
         </button>
 
         <div className="sm:flex sm:gap-6">
-          <div className="relative mx-auto mb-3 aspect-square w-full max-w-[220px] overflow-hidden rounded-xl bg-leaf-soft sm:mx-0 sm:mb-0 sm:w-96 sm:max-w-none sm:flex-shrink-0">
-            <ProductArt name={product.name} categoryName={category?.name ?? null} thumbnailUrl={activeImage} />
+          <div className="relative mb-3 sm:mb-0 sm:w-96 sm:flex-shrink-0">
+            <div className="relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-xl bg-leaf-soft sm:mx-0 sm:max-w-none">
+              <ProductArt name={product.name} categoryName={category?.name ?? null} thumbnailUrl={activeImage} />
+            </div>
+            {showPrev && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goTo(index - 1);
+                }}
+                aria-label="আগের পণ্য"
+                className="absolute bottom-3 left-0 z-10 grid h-9 w-9 place-items-center rounded-full bg-leaf text-xl text-white shadow-lg sm:fixed sm:bottom-auto sm:left-4 sm:top-1/2 sm:z-[96] sm:h-10 sm:w-10 sm:-translate-y-1/2"
+              >
+                ‹
+              </button>
+            )}
+            {showNext && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goTo(index + 1);
+                }}
+                aria-label="পরের পণ্য"
+                className="absolute bottom-3 right-0 z-10 grid h-9 w-9 place-items-center rounded-full bg-leaf text-xl text-white shadow-lg sm:fixed sm:bottom-auto sm:right-4 sm:top-1/2 sm:z-[96] sm:h-10 sm:w-10 sm:-translate-y-1/2"
+              >
+                ›
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-1">
           <div className="flex flex-wrap gap-2">
             {category && (
-              <span className="w-fit rounded-md bg-leaf-soft px-2 py-0.5 text-sm font-semibold text-leaf-deep">
+              <Link
+                href={`/products?category=${category.id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  close();
+                }}
+                className="w-fit rounded-md bg-leaf-soft px-2 py-0.5 text-sm font-semibold text-leaf-deep"
+              >
                 {category.name}
-              </span>
+              </Link>
             )}
             {origin && (
               <span className="inline-flex w-fit items-center gap-1 rounded-md bg-amber-soft px-2 py-0.5 text-sm font-semibold text-amber-deep">

@@ -50,15 +50,15 @@ function RecentlyViewedCard({ product, list }: { product: PublicProduct; list?: 
         {product.hasVariants ? (
           <Link
             href={`/product/${product.slug}`}
-            className="mt-0.5 w-fit rounded-lg border border-orange bg-transparent px-3 py-1 text-center leading-tight"
+            className="mt-0.5 block w-full rounded-lg bg-leaf py-1.5 text-center leading-tight"
           >
-            <span className="block text-xs font-semibold text-leaf">
+            <span className="block text-xs font-semibold text-white">
               {product.variantOptionLabel
                 ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}`
                 : "ভ্যারিয়েন্ট"}
             </span>
-            <span className="block text-[10px] text-muted">
-              সিলেক্ট করে + কার্টে যোগ করুন
+            <span className="block text-[10px] text-white/80">
+              সিলেক্ট করে কার্টে যোগ করুন
             </span>
           </Link>
         ) : (

@@ -85,15 +85,15 @@ export function ProductDealCard({ product, list }: { product: PublicProduct; lis
           <QuickViewTrigger
             product={product}
             list={list}
-            className="block w-full select-none rounded-lg border border-orange bg-transparent py-1.5 text-center leading-tight"
+            className="block w-full select-none rounded-lg bg-leaf py-1.5 text-center leading-tight"
           >
-            <span className="block text-md font-semibold text-leaf">
+            <span className="block text-md font-semibold text-white">
               {product.variantOptionLabel
                 ? `${bn(product.variantCount ?? 0)}টি ${product.variantOptionLabel}`
                 : "ভ্যারিয়েন্ট"}
             </span>
-            <span className="block text-xs text-muted">
-              সিলেক্ট করে + কার্টে যোগ করুন
+            <span className="block text-[10px] text-white/80">
+              সিলেক্ট করে কার্টে যোগ করুন
             </span>
           </QuickViewTrigger>
         ) : (

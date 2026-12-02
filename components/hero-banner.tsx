@@ -45,7 +45,7 @@ export function HeroBanner({
   const coupon = active ? (active.coupon ?? defaultCoupon) : defaultCoupon;
 
   return (
-    <section className="relative flex h-[260px] flex-col justify-center overflow-hidden rounded-card bg-[var(--hero-bg)] p-7 text-white sm:h-[320px] lg:h-[320px] lg:p-9">
+    <section className="relative flex aspect-[8/3] flex-col justify-center overflow-hidden rounded-card bg-[var(--hero-bg)] p-7 text-white sm:aspect-auto sm:h-[320px] lg:h-[320px] lg:p-9">
       {slides.length > 0 && (
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
@@ -54,7 +54,12 @@ export function HeroBanner({
           >
             {slides.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded slideshow image
-              <img key={s.image + i} src={s.image} alt="" className="h-full w-full shrink-0 object-cover" />
+              <img
+                key={s.image + i}
+                src={s.image}
+                alt=""
+                className="h-full w-full shrink-0 object-contain sm:object-cover"
+              />
             ))}
           </div>
           <div className="absolute inset-0 " />

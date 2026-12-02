@@ -12,10 +12,46 @@ export const PLATFORM_META: Record<SocialPlatform, { label: string; color: strin
   facebook: { label: "Facebook", color: "#1877F2" },
   instagram: { label: "Instagram", color: "#E1306C" },
   youtube: { label: "YouTube", color: "#FF0000" },
-  tiktok: { label: "TikTok", color: "#25F4EE" },
+  tiktok: { label: "TikTok", color: "#000000" },
   whatsapp: { label: "WhatsApp", color: "#25D366" },
   website: { label: "ওয়েবসাইট", color: "#1F7A3A" },
 };
+
+// Real platform marks (not a plain color dot) — each pill's own brand color
+// as the badge background, a simplified white glyph of that platform's logo
+// on top. Used anywhere a social link is listed (footer, side menu).
+export function PlatformIcon({ platform, size = "sm" }: { platform: SocialPlatform; size?: "sm" | "lg" }) {
+  const paths: Record<SocialPlatform, React.ReactNode> = {
+    facebook: (
+      <path d="M13.5 9H15V6.5h-1.75C11.5 6.5 10.5 7.6 10.5 9.3V11H9v2.5h1.5V19h2.5v-5.5h1.75l.25-2.5h-2V9.4c0-.27.1-.4.5-.4Z" />
+    ),
+    instagram: (
+      <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm0 6.3a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Zm4.85-6.45a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0ZM12 5.5c2.3 0 2.57.01 3.48.05.83.04 1.28.17 1.58.29.4.15.68.34.98.64.3.3.49.58.64.98.12.3.25.75.29 1.58.04.91.05 1.18.05 3.48s-.01 2.57-.05 3.48c-.04.83-.17 1.28-.29 1.58-.15.4-.34.68-.64.98-.3.3-.58.49-.98.64-.3.12-.75.25-1.58.29-.91.04-1.18.05-3.48.05s-2.57-.01-3.48-.05c-.83-.04-1.28-.17-1.58-.29a2.7 2.7 0 0 1-.98-.64 2.7 2.7 0 0 1-.64-.98c-.12-.3-.25-.75-.29-1.58-.04-.91-.05-1.18-.05-3.48s.01-2.57.05-3.48c.04-.83.17-1.28.29-1.58.15-.4.34-.68.64-.98.3-.3.58-.49.98-.64.3-.12.75-.25 1.58-.29.91-.04 1.18-.05 3.48-.05Z" />
+    ),
+    youtube: <path d="M10 15.2V8.8L16 12l-6 3.2Z" />,
+    tiktok: (
+      <path d="M15.8 5h-2.3v10.1a2.1 2.1 0 1 1-1.5-2.02V10.5a4.2 4.2 0 1 0 3.8 4.18V9.6a5.6 5.6 0 0 0 3.2 1V8.2a3.3 3.3 0 0 1-3.2-3.2Z" />
+    ),
+    whatsapp: (
+      <path d="M12 5.5a6.5 6.5 0 0 0-5.6 9.8L5.5 18.5l3.3-.86A6.5 6.5 0 1 0 12 5.5Zm3.7 8.1c-.15.4-.85.75-1.2.8-.3.05-.7.07-1.13-.07a9 9 0 0 1-1.5-.65 7.4 7.4 0 0 1-2.8-2.9c-.23-.4-.08-.6.08-.78l.3-.33a.5.5 0 0 0 .1-.5c-.07-.15-.6-1.45-.82-1.98-.2-.5-.42-.44-.57-.45h-.5a.95.95 0 0 0-.7.33c-.24.26-.9.9-.9 2.17 0 1.28.93 2.5 1.06 2.68.13.17 1.83 2.8 4.45 3.82.6.26 1.07.42 1.44.53.6.2 1.15.17 1.58.1.48-.07 1.47-.6 1.68-1.18.2-.57.2-1.07.14-1.17-.06-.1-.23-.17-.48-.3Z" />
+    ),
+    website: (
+      <path d="M12 5.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5.4 5.5h-2.17a9.9 9.9 0 0 0-.88-3.37A5.27 5.27 0 0 1 17.4 11Zm-5.4-4.24c.5.6 1.06 1.73 1.3 2.99h-2.6c.24-1.26.8-2.39 1.3-2.99ZM6.6 11c.1-1.2.46-2.37.88-3.37A9.9 9.9 0 0 0 6.6 11Zm0 1.3h2.17c.08 1.17.37 2.3.88 3.37A5.27 5.27 0 0 1 6.6 12.3Zm3.4 0h2.6c-.24 1.26-.8 2.39-1.3 2.99-.5-.6-1.06-1.73-1.3-2.99Zm3.88 3.37c.51-1.07.8-2.2.88-3.37h2.17a5.27 5.27 0 0 1-3.05 3.37Z" />
+    ),
+  };
+  const box = size === "lg" ? "h-12 w-12" : "h-5 w-5";
+  const glyph = size === "lg" ? 26 : 13;
+  return (
+    <span
+      className={`grid ${box} shrink-0 place-items-center rounded-full text-white`}
+      style={{ background: PLATFORM_META[platform].color }}
+    >
+      <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="currentColor">
+        {paths[platform]}
+      </svg>
+    </span>
+  );
+}
 
 function QuickIcon({ bg, children }: { bg: string; children: React.ReactNode }) {
   return (
@@ -342,7 +378,7 @@ export function SideMenu({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-ink"
                       >
-                        <span className="h-2 w-2 rounded-full" style={{ background: PLATFORM_META[s.platform].color }} />
+                        <PlatformIcon platform={s.platform} />
                         {PLATFORM_META[s.platform].label}
                       </a>
                     ))}

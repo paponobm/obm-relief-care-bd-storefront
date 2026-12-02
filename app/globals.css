@@ -113,6 +113,32 @@ body {
   animation: marquee 18s linear infinite;
 }
 
+@keyframes pulse-zoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes border-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--amber) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 0%, transparent);
+  }
+}
+.animate-pulse-zoom {
+  animation:
+    pulse-zoom 1.6s ease-in-out infinite,
+    border-glow 1.6s ease-in-out infinite;
+}
+
 /* Renders the admin's rich-text product description (Full Description
    editor) — minimal styling since Tailwind's base reset strips default
    heading/list/link appearance. */

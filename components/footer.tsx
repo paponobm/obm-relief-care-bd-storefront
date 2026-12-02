@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { STORE_ADDRESS, STORE_HOURS, STORE_NAME, type SocialLink } from "@/lib/store";
 import { bn } from "@/lib/bn-digits";
-import { PLATFORM_META } from "./side-menu";
+import { PLATFORM_META, PlatformIcon } from "./side-menu";
 
 export function Footer({
   customerCarePhone,
@@ -74,7 +74,7 @@ export function Footer({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
                 >
-                  <span className="h-2 w-2 rounded-full" style={{ background: PLATFORM_META[s.platform].color }} />
+                  <PlatformIcon platform={s.platform} />
                   {PLATFORM_META[s.platform].label}
                 </a>
               ))}
@@ -91,7 +91,7 @@ export function Footer({
             ডেলিভারি ও রিটার্ন নীতি
           </Link>
           <Link href="/quiz" className="text-white  hover:text-amber-deep">
-            কোন পণ্য নেবেন? কুইজ
+            কোন পণ্য নেবেন? 
           </Link>
           <Link href="/#health-tips" className="text-white hover:text-amber-deep">
             স্বাস্থ্য টিপস

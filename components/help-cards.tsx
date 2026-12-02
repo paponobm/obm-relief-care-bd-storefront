@@ -40,11 +40,13 @@ export function HelpCards({
             <circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <span className="flex-1">
+        <span className="min-w-0 flex-1">
           <b className="font-display block text-xl text-leaf-deep">কোনটা নেবেন বুঝছেন না?</b>
-          <span className="block text-sm text-muted">৩টা প্রশ্নের উত্তর দিন, আমরা ঠিক পণ্যটা খুঁজে দেব</span>
+          <span className="mt-0.5 flex items-center justify-between gap-2">
+            <span className="text-sm text-muted">৩টা প্রশ্নের উত্তর দিন, আমরা ঠিক পণ্যটা খুঁজে দেব</span>
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-leaf-deep">শুরু করুন →</span>
+          </span>
         </span>
-        <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-leaf-deep">শুরু করুন →</span>
       </button>
 
       <button
@@ -57,11 +59,13 @@ export function HelpCards({
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
           </svg>
         </span>
-        <span className="flex-1">
+        <span className="min-w-0 flex-1">
           <b className="font-display block text-xl text-amber-deep">ফ্রি কল-পরামর্শ নিন</b>
-          <span className="block text-sm text-muted">সমস্যা লিখুন, আমাদের অভিজ্ঞ প্রতিনিধি কল করে সঠিক পণ্য বলে দেবেন</span>
+          <span className="mt-0.5 flex items-center justify-between gap-2">
+            <span className="text-sm text-muted">সমস্যা লিখুন, আমাদের অভিজ্ঞ প্রতিনিধি কল করে সঠিক পণ্য বলে দেবেন</span>
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-amber-deep">কল চাই →</span>
+          </span>
         </span>
-        <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-amber-deep">কল চাই →</span>
       </button>
     </section>
   );
