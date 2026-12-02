@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 // A phone screen doesn't have room to show every category at once, so it
 // keeps the original horizontal-scroll row (native swipe + an edge-fade
@@ -9,9 +9,26 @@ import type { ReactNode } from "react";
 // pill sized to its own name. `children` are the (server-rendered) category
 // <Link>s themselves — this wrapper only owns the layout, not the links.
 export function CategoryScroller({ children }: { children: ReactNode }) {
+  const navRef = useRef<HTMLElement>(null);
+
+  // Landing on /products?category=X directly (e.g. from the homepage's
+  // category grid) can select a pill further right than the row's visible
+  // width — without this it's scrolled off-screen, so the active category
+  // looks unselected even though the page title/grid below are filtered.
+  useEffect(() => {
+    // Deferred a frame — right after mount/hydration the row can still be at
+    // its pre-layout width, so scrolling immediately sometimes measured a
+    // stale (too-narrow) size and left the pill short of actually centered.
+    const raf = requestAnimationFrame(() => {
+      const active = navRef.current?.querySelector('[data-active="true"]');
+      active?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [children]);
+
   return (
     <div className="relative min-w-0 flex-1">
-      <nav className="scrollbar-none flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      <nav ref={navRef} className="scrollbar-none flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {children}
       </nav>
       {/* Phone only — the fade alone wasn't a clear enough "there's more"

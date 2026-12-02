@@ -58,6 +58,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <CategoryScroller>
         <Link
           href="/products"
+          data-active={!searchParams.category ? "true" : undefined}
           className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
             !searchParams.category ? "border-leaf bg-leaf text-white" : "border-line text-ink"
           }`}
@@ -68,6 +69,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <Link
             key={c.id}
             href={`/products?category=${c.id}`}
+            data-active={searchParams.category === c.id ? "true" : undefined}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
               searchParams.category === c.id ? "border-leaf bg-leaf text-white" : "border-line text-ink"
             }`}
