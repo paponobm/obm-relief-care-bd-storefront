@@ -112,6 +112,19 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
     setList(null);
   }
 
+  // Used when a click is about to navigate to a brand-new URL (category
+  // badge, "বিস্তারিত দেখুন") instead of just dismissing the modal — calling
+  // history.back() here would race with that navigation's own history push
+  // (both changing history at once), which was silently sending the browser
+  // back to whatever page was open before the modal instead of forward to
+  // the clicked link. The modal's own pushed history entry is simply left
+  // behind at the same URL; harmless, since this state is already reset.
+  function closeForNavigation() {
+    pushedHistoryRef.current = false;
+    setProduct(null);
+    setList(null);
+  }
+
   // -1 when the list has since changed under it (e.g. "load more" never
   // removes items, but a search re-filter could) — showPrev/showNext below
   // both read as false in that case, same as having no list at all.
@@ -196,7 +209,7 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
                 href={`/products?category=${category.id}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  close();
+                  closeForNavigation();
                 }}
                 className="w-fit rounded-md bg-leaf-soft px-2 py-0.5 text-sm font-semibold text-leaf-deep"
               >
@@ -241,7 +254,7 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
 
           <Link
             href={`/product/${product.slug}`}
-            onClick={close}
+            onClick={closeForNavigation}
             className=" bg-amber-100 block w-full rounded-xl border border-line py-2.5 text-center text-sm font-semibold text-ink "
           >
             বিস্তারিত দেখুন
