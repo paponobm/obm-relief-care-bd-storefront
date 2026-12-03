@@ -2,28 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { getQuiz, type PublicProduct, type QuizConfig } from "@/lib/store";
+import { getQuiz, type PublicProduct, type QuizConfig, type QuizSubConfig } from "@/lib/store";
 import { ProductArt } from "@/components/product-art";
 import { bnTaka } from "@/components/product-deal-card";
 import { Spinner } from "@/components/spinner";
 
 const EMPTY_QUIZ: QuizConfig = { problems: [] };
 
-// The 3-question symptom-matcher's actual steps/logic — shared by the plain
-// /quiz page (app/quiz/page.tsx) and the quiz modal (quiz-modal.tsx) opened
-// from the "কোনটা নেবেন বুঝছেন না?" card, so both stay in sync with one
-// implementation instead of two copies drifting apart. Categories,
-// sub-categories and their product matches are admin-curated (Settings →
+type Step = "problems" | "subs" | "subsubs" | "results";
+
+// The 3-(or 4-)question symptom-matcher's actual steps/logic — shared by
+// the plain /quiz page (app/quiz/page.tsx) and the quiz modal
+// (quiz-modal.tsx) opened from the "কোনটা নেবেন বুঝছেন না?" card, so both
+// stay in sync with one implementation instead of two copies drifting
+// apart. Categories, sub-categories (and their own optional
+// sub-sub-categories) and product matches are admin-curated (Settings →
 // Badge & Category → Problem) and resolved server-side — this component
 // never fabricates a match, same as every other admin-curated list in this
-// storefront. Problems/subs are addressed by array index ("0", "1:2") since
-// they're freeform admin content now, not fixed string keys.
+// storefront. Problems/subs/sub-subs are addressed by array index
+// ("0", "1:2", "1:2:0") since they're freeform admin content, not fixed
+// string keys.
 export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
   const [quiz, setQuiz] = useState<QuizConfig>(EMPTY_QUIZ);
   const [loaded, setLoaded] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState<Step>("problems");
   const [problems, setProblems] = useState<string[]>([]);
   const [subs, setSubs] = useState<string[]>([]);
+  const [subSubs, setSubSubs] = useState<string[]>([]);
   const { items: cartItems, add } = useCart();
 
   useEffect(() => {
@@ -49,18 +54,51 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
     return cartItems.some((i) => i.productId === productId);
   }
 
+  function subOf(key: string): QuizSubConfig {
+    const [pi, si] = key.split(":").map(Number);
+    return quiz.problems[pi].subs[si];
+  }
+
   const missingSubFor = problems.find((pk) => !subs.some((s) => s.startsWith(pk + ":")));
 
-  const groups = subs.map((key) => {
-    const [pi, si] = key.split(":").map(Number);
-    const sub = quiz.problems[pi].subs[si];
-    return { title: sub.label, items: sub.items };
+  // Only the sub-categories the customer actually picked that *also* have
+  // their own sub-sub-categories configured need the extra step — a sub
+  // with no subs of its own just contributes its own products directly,
+  // same as before this nesting level existed.
+  const subsNeedingSubSub = subs.filter((key) => (subOf(key).subs ?? []).length > 0);
+  const missingSubSubFor = subsNeedingSubSub.find((key) => !subSubs.some((s) => s.startsWith(key + ":")));
+  const hasSubSubStep = subsNeedingSubSub.length > 0;
+
+  const groups = subs.flatMap((key) => {
+    const sub = subOf(key);
+    const nested = sub.subs ?? [];
+    if (nested.length === 0) {
+      return [{ title: sub.label, items: sub.items }];
+    }
+    return subSubs
+      .filter((k) => k.startsWith(key + ":"))
+      .map((k) => {
+        const ssi = Number(k.split(":")[2]);
+        const subSub = nested[ssi];
+        return { title: subSub.label, items: subSub.items };
+      });
   });
 
   function reset() {
-    setStep(0);
+    setStep("problems");
     setProblems([]);
     setSubs([]);
+    setSubSubs([]);
+  }
+
+  function goToResultsOrSubSub() {
+    // Re-checked at click time (not just via the disabled state) since
+    // hasSubSubStep depends on the just-picked subs.
+    if (subs.filter((key) => (subOf(key).subs ?? []).length > 0).length > 0) {
+      setStep("subsubs");
+    } else {
+      setStep("results");
+    }
   }
 
   // "এখনই কিনুন" — adds every recommended product shown above that isn't
@@ -102,15 +140,18 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
     );
   }
 
+  const totalDots = hasSubSubStep || step === "subsubs" ? 4 : 3;
+  const dotIndex = { problems: 0, subs: 1, subsubs: 2, results: totalDots - 1 }[step];
+
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-leaf" : "bg-black/10"}`} />
+        {Array.from({ length: totalDots }, (_, i) => (
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= dotIndex ? "bg-leaf" : "bg-black/10"}`} />
         ))}
       </div>
 
-      {step === 0 && (
+      {step === "problems" && (
         <div className="rounded-card bg-surface p-5">
           <h1 className="font-display text-xl">কী কী সমস্যা?</h1>
           <p className="mb-3 mt-1 text-sm text-muted">একাধিক বাছাই করতে পারেন</p>
@@ -136,7 +177,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
           <button
             type="button"
             disabled={problems.length === 0}
-            onClick={() => setStep(1)}
+            onClick={() => setStep("subs")}
             className="mt-4 w-full rounded-xl bg-leaf py-3 font-semibold text-white disabled:opacity-40"
           >
             {problems.length ? `পরবর্তী · ${problems.length}টা বাছাই করা` : "অন্তত একটা বাছাই করুন"}
@@ -144,9 +185,9 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
         </div>
       )}
 
-      {step === 1 && (
+      {step === "subs" && (
         <div className="flex flex-col gap-4">
-          <button type="button" onClick={() => setStep(0)} className="w-fit text-sm font-semibold text-leaf">
+          <button type="button" onClick={() => setStep("problems")} className="w-fit text-sm font-semibold text-leaf">
             ← আগের ধাপ
           </button>
           {problems.map((pk) => {
@@ -178,7 +219,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
           <button
             type="button"
             disabled={!!missingSubFor}
-            onClick={() => setStep(2)}
+            onClick={goToResultsOrSubSub}
             className="w-full rounded-xl bg-leaf py-3 font-semibold text-white disabled:opacity-40"
           >
             {missingSubFor ? `${quiz.problems[Number(missingSubFor)].label} থেকে একটা বাছাই করুন` : "পরবর্তী →"}
@@ -186,9 +227,56 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
         </div>
       )}
 
-      {step === 2 && (
+      {step === "subsubs" && (
         <div className="flex flex-col gap-4">
-          <button type="button" onClick={() => setStep(1)} className="w-fit text-sm font-semibold text-leaf">
+          <button type="button" onClick={() => setStep("subs")} className="w-fit text-sm font-semibold text-leaf">
+            ← আগের ধাপ
+          </button>
+          {subsNeedingSubSub.map((key) => {
+            const sub = subOf(key);
+            const nested = sub.subs ?? [];
+            return (
+              <div key={key} className="rounded-card bg-surface p-5">
+                <h3 className="font-display mb-2 text-lg">{sub.label}</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {nested.map((subSub, ssi) => {
+                    const subKey = `${key}:${ssi}`;
+                    return (
+                      <button
+                        key={subKey}
+                        type="button"
+                        onClick={() => toggle(subSubs, setSubSubs, subKey)}
+                        aria-pressed={subSubs.includes(subKey)}
+                        className={`rounded-xl border p-3 text-left text-sm font-medium ${
+                          subSubs.includes(subKey) ? "border-leaf bg-leaf-soft" : "border-line"
+                        }`}
+                      >
+                        {subSub.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            disabled={!!missingSubSubFor}
+            onClick={() => setStep("results")}
+            className="w-full rounded-xl bg-leaf py-3 font-semibold text-white disabled:opacity-40"
+          >
+            {missingSubSubFor ? `${subOf(missingSubSubFor).label} থেকে একটা বাছাই করুন` : "পরবর্তী →"}
+          </button>
+        </div>
+      )}
+
+      {step === "results" && (
+        <div className="flex flex-col gap-4">
+          <button
+            type="button"
+            onClick={() => setStep(hasSubSubStep ? "subsubs" : "subs")}
+            className="w-fit text-sm font-semibold text-leaf"
+          >
             ← আগের ধাপ
           </button>
           <h1 className="font-display text-xl">আপনার জন্য সাজেশন</h1>

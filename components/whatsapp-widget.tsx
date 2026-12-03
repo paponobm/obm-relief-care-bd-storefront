@@ -1,17 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toWhatsappNumber } from "@/lib/whatsapp";
 
-// Local Bangladeshi numbers (e.g. "01020102012") are what Settings →
-// Social & Contact stores — wa.me needs the international form with no
-// leading 0 (e.g. "8801020102012"). Already-international input passes
-// through untouched.
-export function toWhatsappNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("880")) return digits;
-  if (digits.startsWith("0")) return `880${digits.slice(1)}`;
-  return digits;
-}
+// Re-exported for every existing caller that imports it from here — the
+// real implementation moved to lib/whatsapp.ts (see that file for why).
+export { toWhatsappNumber };
 
 // Quick-reply starters — tapping one opens WhatsApp with this text already
 // filled in, so the visitor doesn't have to type the first message.

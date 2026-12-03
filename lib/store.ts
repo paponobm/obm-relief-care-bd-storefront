@@ -233,6 +233,10 @@ export interface QuizSubConfig {
   label: string;
   description: string;
   items: PublicProduct[];
+  // One further nesting level ("sub-sub-category") — e.g. under "মাথাব্যথা
+  // বা মাইগ্রেন" a split like "টেনশন টাইপ" vs "মাইগ্রেন". Empty when this
+  // sub-category wasn't given any.
+  subs: QuizSubConfig[];
 }
 
 export interface QuizProblemConfig {
