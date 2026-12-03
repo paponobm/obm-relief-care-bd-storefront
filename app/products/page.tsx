@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ProductsGrid } from "@/components/products-grid";
-import { FilterDrawer } from "@/components/filter-drawer";
-import { CategoryScroller } from "@/components/category-scroller";
-import { getCategories, getPriceBounds, getProducts } from "@/lib/store";
+import { CategoryListing } from "@/components/category-listing";
+import { getCategories, getChannelConfig, getPriceBounds, getProducts } from "@/lib/store";
 import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +20,15 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
     const categories = await getCategories().catch(() => []);
     const category = categories.find((c) => c.id === searchParams.category);
     if (category) {
+      // This query-string URL stays working for anything already linking to
+      // it, but /category/[slug] is the real, readable page — telling
+      // search engines that is here instead of indexing this one too.
       return {
         title: category.name,
-        alternates: { canonical: absoluteUrl(`/products?category=${category.id}`) },
+        description:
+          category.slogan ??
+          `${category.name} ক্যাটাগরির সেরা পণ্য এখন Relief Care bd-তে — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে হোম ডেলিভারি।`,
+        alternates: { canonical: absoluteUrl(`/category/${category.slug}`) },
       };
     }
   }
@@ -48,66 +51,48 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     getPriceBounds({ categoryId: searchParams.category, search: searchParams.search }),
   ]);
 
+  // Only fetched when the search/filter came up empty — a WhatsApp fallback
+  // and a few popular picks so the dead end has somewhere to go, instead of
+  // costing every normal (non-empty) search an extra round trip.
+  const emptyState =
+    result.total === 0
+      ? await (async () => {
+          const [channel, featured] = await Promise.all([
+            getChannelConfig().catch(() => null),
+            getProducts({ featured: true, limit: 4 }).catch(() => null),
+          ]);
+          // Falls back to plain popular picks when nothing is admin-curated
+          // as "Featured" — an empty catalog of featured products shouldn't
+          // mean an empty suggestion list too. Capped at 4 — exactly one row
+          // at the lg breakpoint (grid-cols-4) and two rows on mobile
+          // (grid-cols-2), the shape this suggestion strip is meant to be.
+          const related =
+            featured && featured.items.length > 0
+              ? featured
+              : await getProducts({ limit: 4 }).catch(() => null);
+          return {
+            customerCarePhone: channel?.customerCarePhone ?? null,
+            relatedProducts: related?.items ?? [],
+          };
+        })()
+      : null;
+
   const activeCategory = categories.find((c) => c.id === searchParams.category);
   const title = searchParams.search
     ? `"${searchParams.search}" এর ফলাফল`
     : (activeCategory?.name ?? "সব পণ্য");
 
   return (
-    <div className="flex flex-col gap-4">
-      <CategoryScroller>
-        <Link
-          href="/products"
-          data-active={!searchParams.category ? "true" : undefined}
-          className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
-            !searchParams.category ? "border-leaf bg-leaf text-white" : "border-line text-ink"
-          }`}
-        >
-          সব পণ্য
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/products?category=${c.id}`}
-            data-active={searchParams.category === c.id ? "true" : undefined}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
-              searchParams.category === c.id ? "border-leaf bg-leaf text-white" : "border-line text-ink"
-            }`}
-          >
-            {c.name}
-          </Link>
-        ))}
-      </CategoryScroller>
-
-      {priceBounds && (
-        <FilterDrawer
-          // Forces a remount (fresh internal state, dropdown closed)
-          // whenever the category or search changes — otherwise this
-          // Client Component keeps its old minVal/maxVal across a soft
-          // Link navigation even though its bounds/initial props just
-          // changed underneath it.
-          key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}`}
-          bounds={priceBounds}
-          initialMin={minPrice ?? priceBounds.min}
-          initialMax={maxPrice ?? priceBounds.max}
-          categoryId={searchParams.category}
-          search={searchParams.search}
-          active={minPrice !== undefined || maxPrice !== undefined}
-        />
-      )}
-
-      <h1 className="font-display text-xl">{title}</h1>
-
-      <ProductsGrid
-        key={`${searchParams.category ?? ""}:${searchParams.search ?? ""}:${minPrice ?? ""}:${maxPrice ?? ""}`}
-        initialItems={result.items}
-        initialTotal={result.total}
-        initialPage={result.page}
-        categoryId={searchParams.category}
-        search={searchParams.search}
-        minPrice={minPrice}
-        maxPrice={maxPrice}
-      />
-    </div>
+    <CategoryListing
+      categories={categories}
+      activeCategoryId={searchParams.category}
+      search={searchParams.search}
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      priceBounds={priceBounds}
+      result={result}
+      title={title}
+      emptyState={emptyState}
+    />
   );
 }

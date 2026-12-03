@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
     })),
     ...categories.map((c) => ({
-      url: new URL(`/products?category=${c.id}`, SITE_URL).toString(),
+      url: new URL(`/category/${c.slug}`, SITE_URL).toString(),
       lastModified: now,
     })),
     ...products.map((p) => ({

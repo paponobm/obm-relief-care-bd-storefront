@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ProductCard } from "./product-card";
+import { toWhatsappNumber } from "./whatsapp-widget";
 import { getProducts, type PublicProduct } from "@/lib/store";
 import { bn } from "@/lib/bn-digits";
 
@@ -22,6 +23,8 @@ export function ProductsGrid({
   search,
   minPrice,
   maxPrice,
+  customerCarePhone,
+  relatedProducts,
 }: {
   initialItems: PublicProduct[];
   initialTotal: number;
@@ -30,6 +33,11 @@ export function ProductsGrid({
   search?: string;
   minPrice?: number;
   maxPrice?: number;
+  // Only meaningful (and only fetched by the page) when there are zero
+  // results — a WhatsApp fallback plus a few popular picks so a dead-end
+  // search isn't a dead end.
+  customerCarePhone?: string | null;
+  relatedProducts?: PublicProduct[];
 }) {
   const [items, setItems] = useState(initialItems);
   const [page, setPage] = useState(initialPage);
@@ -62,7 +70,33 @@ export function ProductsGrid({
   }
 
   if (items.length === 0) {
-    return <p className="rounded-card bg-surface p-8 text-center text-muted">কোনো পণ্য পাওয়া যায়নি।</p>;
+    return (
+      <div>
+        <div className="rounded-card bg-surface p-14 text-center text-lg text-muted sm:p-20 sm:text-xl">
+          দুঃখিত, কোনো প্রোডাক্ট পাওয়া যায়নি।
+        </div>
+        {customerCarePhone && (
+          <a
+            href={`https://wa.me/${toWhatsappNumber(customerCarePhone)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 block w-full rounded-xl border border-leaf py-3 text-center font-semibold text-leaf-deep"
+          >
+            অর্ডার করতে সমস্যা? হোয়াটসঅ্যাপে লিখুন
+          </a>
+        )}
+        {relatedProducts && relatedProducts.length > 0 && (
+          <div className="mt-6">
+            <h2 className="font-display mb-3 text-lg">আমাদের জনপ্রিয় পণ্য</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {relatedProducts.slice(0, 4).map((p) => (
+                <ProductCard key={p.productId} product={p} list={relatedProducts} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (

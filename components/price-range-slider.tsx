@@ -14,24 +14,29 @@ export function PriceRangeSlider({
   initialMax,
   categoryId,
   search,
+  basePath = "/products",
 }: {
   bounds: { min: number; max: number };
   initialMin: number;
   initialMax: number;
   categoryId?: string;
   search?: string;
+  // The clean /category/[slug] page carries its category in the path, not
+  // the query string — only the legacy /products?category=id listing needs
+  // the "category" param re-added on every filter change.
+  basePath?: string;
 }) {
   const [minVal, setMinVal] = useState(initialMin);
   const [maxVal, setMaxVal] = useState(initialMax);
 
   function buildHref(nextMin: number, nextMax: number) {
     const qs = new URLSearchParams();
-    if (categoryId) qs.set("category", categoryId);
+    if (basePath === "/products" && categoryId) qs.set("category", categoryId);
     if (search) qs.set("search", search);
     if (nextMin > bounds.min) qs.set("minPrice", String(nextMin));
     if (nextMax < bounds.max) qs.set("maxPrice", String(nextMax));
     const s = qs.toString();
-    return s ? `/products?${s}` : "/products";
+    return s ? `${basePath}?${s}` : basePath;
   }
 
   // A flat catalog (every matching product the same price) has nothing to

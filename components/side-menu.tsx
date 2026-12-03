@@ -394,7 +394,7 @@ export function SideMenu({
                 categories.map((c) => (
                   <Link
                     key={c.id}
-                    href={`/products?category=${c.id}`}
+                    href={`/category/${c.slug}`}
                     onClick={onClose}
                     className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
                   >

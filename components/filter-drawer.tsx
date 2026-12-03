@@ -18,6 +18,7 @@ export function FilterDrawer({
   categoryId,
   search,
   active,
+  basePath = "/products",
 }: {
   bounds: { min: number; max: number };
   initialMin: number;
@@ -25,6 +26,8 @@ export function FilterDrawer({
   categoryId?: string;
   search?: string;
   active: boolean;
+  // See PriceRangeSlider — the clean /category/[slug] page's own path.
+  basePath?: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -43,10 +46,10 @@ export function FilterDrawer({
   // already was (category page, or a search's results).
   function clearHref() {
     const qs = new URLSearchParams();
-    if (categoryId) qs.set("category", categoryId);
+    if (basePath === "/products" && categoryId) qs.set("category", categoryId);
     if (search) qs.set("search", search);
     const s = qs.toString();
-    return s ? `/products?${s}` : "/products";
+    return s ? `${basePath}?${s}` : basePath;
   }
 
   return (
@@ -59,6 +62,7 @@ export function FilterDrawer({
           initialMax={initialMax}
           categoryId={categoryId}
           search={search}
+          basePath={basePath}
         />
       </div>
 
@@ -98,6 +102,7 @@ export function FilterDrawer({
                 initialMax={initialMax}
                 categoryId={categoryId}
                 search={search}
+                basePath={basePath}
               />
             </div>
           )}

@@ -206,7 +206,7 @@ export function QuickViewModal({ customerCarePhone }: { customerCarePhone: strin
           <div className="flex flex-wrap gap-2">
             {category && (
               <Link
-                href={`/products?category=${category.id}`}
+                href={`/category/${category.slug}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   closeForNavigation();

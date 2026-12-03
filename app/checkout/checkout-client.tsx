@@ -825,6 +825,25 @@ export function CheckoutClient({
     );
   }
 
+  // Nothing to check out — the full delivery-info form and order summary
+  // below assume at least one line item (e.g. the confirm button's total),
+  // so an empty cart gets its own dead-end screen instead of a checkout
+  // form with nothing real to submit.
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-10 text-center">
+        <p className="text-muted">
+          কার্ট খালি আছে।
+          <br />
+          পছন্দের পণ্য যোগ করুন।
+        </p>
+        <Link href="/products" className="block w-full max-w-xs rounded-xl bg-amber py-3 text-center font-bold text-white">
+          কেনাকাটা শুরু করুন
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {showCelebration && <RewardCelebration message={celebrationMessage} />}

@@ -23,7 +23,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: STORE_NAME, template: `%s | ${STORE_NAME}` },
+    // The bare store name alone was a missed opportunity in browser tab
+    // previews, search results and bookmarks, which lean heavily on this
+    // tag — unlike Daraz's "Online Shopping in Bangladesh: Order Now from
+    // Daraz.com.bd", a plain "Relief Care bd" told a viewer nothing about
+    // what the store sells. Only affects the homepage (the only page with
+    // no title of its own) — every other page still uses the %s template.
+    title: {
+      default: `${STORE_NAME} — ব্যথা, চুলকানি, সর্দির আসল পণ্য | ক্যাশ অন ডেলিভারি`,
+      template: `%s | ${STORE_NAME}`,
+    },
     description: DEFAULT_DESCRIPTION,
     icons: channel.logoUrl
       ? { icon: channel.logoUrl, shortcut: channel.logoUrl, apple: channel.logoUrl }

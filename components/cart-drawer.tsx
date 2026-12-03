@@ -12,7 +12,7 @@ import {
 import { bn, bnToNumber } from "@/lib/bn-digits";
 import { bnTaka } from "./product-deal-card";
 import { ProductArt } from "./product-art";
-import { QuickViewTrigger } from "./quick-view-trigger";
+import { ProductLink } from "./product-link";
 
 // The cart drawer's own "Suggested Products for you" card — deliberately
 // stripped down from the shared ProductDealCard (no origin badge, no
@@ -29,7 +29,7 @@ function SuggestionCard({ product, list }: { product: PublicProduct; list?: Publ
   const { add } = useCart();
   return (
     <div className="flex w-full items-center gap-2.5 overflow-hidden rounded-card border border-line bg-surface p-2">
-      <QuickViewTrigger
+      <ProductLink
         product={product}
         list={list}
         className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-leaf-soft"
@@ -40,11 +40,11 @@ function SuggestionCard({ product, list }: { product: PublicProduct; list?: Publ
           thumbnailUrl={product.thumbnailUrl}
           className="absolute inset-0 h-full w-full object-cover"
         />
-      </QuickViewTrigger>
+      </ProductLink>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <QuickViewTrigger product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
+        <ProductLink product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
           {product.name}
-        </QuickViewTrigger>
+        </ProductLink>
         <div className="flex items-center justify-between gap-2">
           <b className="num font-display shrink-0 text-sm font-bold text-amber-deep">
             {product.hasVariants ? bnTaka(product.minPrice ?? product.price) : bnTaka(product.price)}

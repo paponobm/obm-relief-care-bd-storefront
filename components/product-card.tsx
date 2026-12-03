@@ -4,6 +4,7 @@ import { bn } from "@/lib/bn-digits";
 import { bnTaka, importCountry } from "./product-deal-card";
 import { MiniAddToCart } from "./mini-add-to-cart";
 import { QuickViewTrigger } from "./quick-view-trigger";
+import { ProductLink } from "./product-link";
 import { CountryFlag } from "./country-flag";
 
 export function ProductCard({ product, list }: { product: PublicProduct; list?: PublicProduct[] }) {
@@ -13,35 +14,8 @@ export function ProductCard({ product, list }: { product: PublicProduct; list?: 
       : 0;
 const country = importCountry(product);
   return (
-    // <Link
-    //   href={`/product/${product.slug}`}
-    //   className="flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md"
-    // >
-    //   <div className="relative aspect-square w-full bg-leaf-soft">
-    //     {discount > 0 && (
-    //       <span className="absolute left-2 top-2 z-10 rounded-md bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
-    //         -{discount}%
-    //       </span>
-    //     )}
-    //     {product.isFeatured && (
-    //       <span className="absolute right-2 top-2 z-10 rounded-md bg-amber px-1.5 py-0.5 text-xs font-semibold text-white">
-    //         আমাদের পছন্দ
-    //       </span>
-    //     )}
-    //     <ProductArt name={product.name} categoryName={product.category?.name ?? null} thumbnailUrl={product.thumbnailUrl} />
-    //   </div>
-    //   <div className="flex flex-1 flex-col gap-1.5 p-3">
-    //     <p className="line-clamp-2 min-h-[2.6em] text-sm font-semibold leading-snug text-ink">{product.name}</p>
-    //     {!product.inStock && <p className="text-xs font-semibold text-danger">স্টকে নেই</p>}
-    //     <div className="num mt-auto flex items-baseline gap-2">
-    //       <b className="font-display text-lg text-amber-deep">{formatTaka(product.price)}</b>
-    //       {product.compareAtPrice ? <s className="text-xs text-muted">{formatTaka(product.compareAtPrice)}</s> : null}
-    //     </div>
-    //   </div>
-    // </Link>
-    
     <div className="flex h-full w-full flex-col overflow-hidden rounded-card border border-line bg-surface">
-      <QuickViewTrigger product={product} list={list} className="relative block aspect-square w-full bg-leaf-soft">
+      <ProductLink product={product} list={list} className="relative block aspect-square w-full bg-leaf-soft">
         {discount !== 0 && (
           <span className="num absolute left-2 top-2 z-10 rounded-md bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
             -{bn(Math.abs(discount))}%
@@ -54,11 +28,11 @@ const country = importCountry(product);
           </span>
         )}
         <ProductArt name={product.name} categoryName={product.category?.name ?? null} thumbnailUrl={product.thumbnailUrl} />
-      </QuickViewTrigger>
+      </ProductLink>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <QuickViewTrigger product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
+        <ProductLink product={product} list={list} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-ink">
           {product.name}
-        </QuickViewTrigger>
+        </ProductLink>
         {product.slogan && <p className="line-clamp-1 text-xs text-muted mb-3">{product.slogan}</p>}
 
         {product.hasVariants ? (

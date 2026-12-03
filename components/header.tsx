@@ -1,19 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { trackSearch } from "@/lib/track";
 import type { ChannelConfig, PublicCategory } from "@/lib/store";
 import { ThemeToggle } from "./theme-toggle";
 import { SideMenu } from "./side-menu";
 import { CartDrawer } from "./cart-drawer";
+import { SearchBox } from "./search-box";
 
 export function Header({ channel, categories }: { channel: ChannelConfig; categories: PublicCategory[] }) {
   const { count } = useCart();
-  const router = useRouter();
-  const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -28,12 +25,6 @@ export function Header({ channel, categories }: { channel: ChannelConfig; catego
     window.addEventListener("relief-care:open-cart", openCart);
     return () => window.removeEventListener("relief-care:open-cart", openCart);
   }, []);
-
-  function onSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (q.trim()) trackSearch("/products", q.trim());
-    router.push(q.trim() ? `/products?search=${encodeURIComponent(q.trim())}` : "/products");
-  }
 
   return (
     <header className="sticky mt-2 top-0 z-40 border-b border-line bg-surface">
@@ -68,29 +59,7 @@ export function Header({ channel, categories }: { channel: ChannelConfig; catego
           </Link>
         </div>
 
-        <form onSubmit={onSearch} className="order-3 min-w-0 basis-full lg:order-none lg:basis-auto lg:w-full lg:max-w-md">
-          <div className="relative">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="পণ্য বা সমস্যা লিখে খুঁজুন (যেমন: দাদ, ব্যথা)"
-              className="w-full rounded-full border border-line bg-bg py-2.5 pl-10 pr-4 text-sm text-ink outline-none focus:border-leaf"
-            />
-          </div>
-        </form>
+        <SearchBox />
 
         <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0 lg:flex-1 lg:justify-end">
           <ThemeToggle />

@@ -160,8 +160,8 @@ export interface PublicProduct {
   // (below) always has the full set either way, so callers that need a
   // category name to show should fall back to categories[0] rather than
   // treating `category: null` as "no category."
-  category: { id: string; name: string } | null;
-  categories: { id: string; name: string }[];
+  category: { id: string; name: string; slug: string } | null;
+  categories: { id: string; name: string; slug: string }[];
   brand: { id: string; name: string } | null;
   inStock: boolean;
   slogan: string | null;
@@ -262,6 +262,9 @@ export interface PublicCategory {
   parentId: string | null;
   imageUrl: string | null;
   slogan: string | null;
+  // Rich-text HTML (admin-authored) — the long-form buying-guide copy shown
+  // at the bottom of this category's /category/[slug] page.
+  description: string | null;
   productCount: number;
 }
 
@@ -287,7 +290,13 @@ export interface CreatedOrder {
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}/store/${CHANNEL_SLUG}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json() as Promise<T>;
+  // A `null`-returning endpoint (e.g. price-range with zero matches) sends
+  // an empty body, not the literal "null" — NestJS's own convention for a
+  // nil handler result. res.json() throws "Unexpected end of JSON input" on
+  // that empty body, which was crashing the whole page (e.g. a no-results
+  // search) with Next's generic "Application error".
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 // The backend's category list is global (not scoped per channel), but this

@@ -50,7 +50,7 @@ export default async function HomePage() {
           {categories.slice(0, 10).map((c, i) => (
             <Link
               key={c.id}
-              href={`/products?category=${c.id}`}
+              href={`/category/${c.slug}`}
               // className={`flex flex-col items-center gap-1.5 rounded-card bg-surface px-2.5 py-3.5 text-center text-sm font-semibold leading-[1.3] text-ink transition-transform hover:-translate-y-0.5 ${
               //   i >= 8 ? "hidden sm:flex" : ""
               // }`}
