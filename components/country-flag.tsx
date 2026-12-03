@@ -19,6 +19,10 @@ const COUNTRY_CODES: Partial<Record<string, keyof typeof Flags>> = {
   Pakistan: "PK",
   "Sri Lanka": "LK",
   Singapore: "SG",
+  UAE: "AE",
+  Myanmar: "MM",
+  Cambodia: "KH",
+  Vietnam: "VN",
 };
 
 // A real SVG flag, not the Unicode flag emoji the old COUNTRY_FLAGS map
