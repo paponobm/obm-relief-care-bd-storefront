@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import { CategoryListing } from "@/components/category-listing";
 import { getCategories, getChannelConfig, getPriceBounds, getProducts } from "@/lib/store";
 import { absoluteUrl } from "@/lib/seo";
@@ -36,6 +37,26 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  // This query-string URL used to just carry a <link rel="canonical"> to
+  // /category/[slug] — a hint Google usually (not always) respects, so the
+  // two URLs could still both get crawled/indexed as separate pages. A real
+  // redirect removes that ambiguity outright, and passes along any price
+  // filter already in the URL so nobody loses it by following an old link.
+  // (permanentRedirect() sends 308, Next's own "permanent redirect" status —
+  // Google documents 308 as equivalent to 301 for consolidating a page's
+  // ranking signal onto the target URL.)
+  if (searchParams.category) {
+    const categoriesForRedirect = await getCategories().catch(() => []);
+    const targetCategory = categoriesForRedirect.find((c) => c.id === searchParams.category);
+    if (targetCategory) {
+      const qs = new URLSearchParams();
+      if (searchParams.minPrice) qs.set("minPrice", searchParams.minPrice);
+      if (searchParams.maxPrice) qs.set("maxPrice", searchParams.maxPrice);
+      const suffix = qs.toString() ? `?${qs}` : "";
+      permanentRedirect(`/category/${targetCategory.slug}${suffix}`);
+    }
+  }
+
   const minPrice = searchParams.minPrice ? Number(searchParams.minPrice) : undefined;
   const maxPrice = searchParams.maxPrice ? Number(searchParams.maxPrice) : undefined;
   const [categories, result, priceBounds] = await Promise.all([

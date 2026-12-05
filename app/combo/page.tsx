@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { ComboBuilder } from "@/components/combo-builder";
 import { getCategories, getChannelConfig, getProducts } from "@/lib/store";
+import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "নিজের কম্বো বানান",
+  description: "পরিবার বা নিজের জন্য পছন্দের পণ্য বেছে একটা প্যাকেজ বানান — কম্বো যত বড়, সুবিধা তত বেশি।",
+  alternates: { canonical: absoluteUrl("/combo") },
+};
 
 export default async function ComboPage({
   searchParams,

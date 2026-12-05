@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { getPolicy } from "@/lib/store";
+import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "ডেলিভারি ও রিটার্ন নীতি",
+  description: "ডেলিভারি সময়, ভাঙা বা ভুল পণ্য ফেরত/বদল এবং পেমেন্ট সংক্রান্ত নীতিমালা।",
+  alternates: { canonical: absoluteUrl("/policy") },
+};
 
 // Sections are admin-curated (Settings → Policy, multiple title+lines
 // blocks) — getPolicy() always returns at least the two sections already

@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { getChannelConfig } from "@/lib/store";
 import { toWhatsappNumber } from "@/lib/whatsapp";
+import { absoluteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "অর্ডার ট্র্যাক করুন",
+  description: "আপনার অর্ডারের সর্বশেষ অবস্থা জানুন।",
+  alternates: { canonical: absoluteUrl("/track") },
+};
 
 export default async function TrackPage() {
   const channel = await getChannelConfig().catch(() => null);
