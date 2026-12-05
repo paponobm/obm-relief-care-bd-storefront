@@ -454,7 +454,7 @@ export function ComboBuilder({
               className="w-full rounded-full border border-line bg-bg py-2.5 pl-10 pr-4 text-base text-ink outline-none focus:border-leaf"
             />
           </div>
-          <nav className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+          <nav className="flex flex-wrap gap-2 pb-1">
             <button
               type="button"
               onClick={() => setCategoryId(null)}

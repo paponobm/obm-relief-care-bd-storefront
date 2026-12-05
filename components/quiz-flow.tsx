@@ -110,7 +110,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
   // customer already picked, on top of what they meant to add.
   function addAllToCart() {
     groups.forEach((g) => {
-      g.items.slice(0, 2).forEach((p) => {
+      g.items.forEach((p) => {
         if (isInCart(p.productId)) return;
         add({ productId: p.productId, slug: p.slug, name: p.name, image: p.thumbnailUrl, price: p.price }, 1, {
           silent: true,
@@ -288,7 +288,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
                 <p className="text-sm text-muted">এখনো পণ্য যোগ করা হয়নি।</p>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {g.items.slice(0, 2).map((p, idx) => (
+                  {g.items.map((p, idx) => (
                     <div key={p.productId} className="grid grid-cols-[48px_1fr_auto] items-center gap-3 rounded-xl bg-bg p-2">
                       <div className="h-12 w-12 overflow-hidden rounded-lg">
                         <ProductArt
