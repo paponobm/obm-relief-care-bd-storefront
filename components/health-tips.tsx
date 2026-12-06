@@ -9,7 +9,7 @@ const DEFAULT_HUE = "#1F7A3A";
 // tip's address, same convention as the quiz's problems/subs (no separate
 // slug field exists for these admin-curated lists).
 function HealthTipCard({ tip, index }: { tip: HealthTip; index: number }) {
-  const hue = (tip.category && CATEGORY_HUE[tip.category]) || DEFAULT_HUE;
+  const hue = (tip.categories[0] && CATEGORY_HUE[tip.categories[0]]) || DEFAULT_HUE;
 
   return (
     <Link
@@ -18,13 +18,21 @@ function HealthTipCard({ tip, index }: { tip: HealthTip; index: number }) {
     >
       <span className="block h-1" style={{ backgroundColor: hue }} />
       <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-1">
-        {tip.category && (
-          <span
-            className="w-fit rounded-md px-2 py-0.5 text-xs font-semibold"
-            style={{ backgroundColor: `${hue}22`, color: hue }}
-          >
-            {tip.category}
-          </span>
+        {tip.categories.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {tip.categories.map((category) => {
+              const categoryHue = CATEGORY_HUE[category] || DEFAULT_HUE;
+              return (
+                <span
+                  key={category}
+                  className="w-fit rounded-md px-2 py-0.5 text-xs font-semibold"
+                  style={{ backgroundColor: `${categoryHue}22`, color: categoryHue }}
+                >
+                  {category}
+                </span>
+              );
+            })}
+          </div>
         )}
         <b className="font-display line-clamp-3 flex-1 text-base leading-snug text-ink">{tip.title}</b>
         {tip.readMinutes !== null && (

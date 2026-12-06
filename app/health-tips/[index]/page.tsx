@@ -15,30 +15,46 @@ export default async function HealthTipPage({ params }: { params: { index: strin
   const tip = tips[Number(params.index)];
   if (!tip) notFound();
 
-  const hue = (tip.category && CATEGORY_HUE[tip.category]) || DEFAULT_HUE;
-
   // Specific, admin-picked products (Settings → Health Tips → Suggested
   // products) win when set; otherwise fall back to real products from the
-  // tip's own category, same "এই সমস্যায় কাজে লাগবে" cross-sell this
-  // storefront already does elsewhere (Flash Deal's own row) — never shown
-  // when neither is set, rather than fabricating a generic/unrelated list.
-  const related =
-    tip.items.length > 0
-      ? tip.items
-      : tip.categoryId
-        ? await getProducts({ categoryId: tip.categoryId, limit: 8 }).then((r) => r.items)
-        : [];
+  // tip's own categories (merged, de-duped by product, in category order),
+  // same "এই সমস্যায় কাজে লাগবে" cross-sell this storefront already does
+  // elsewhere (Flash Deal's own row) — never shown when neither is set,
+  // rather than fabricating a generic/unrelated list.
+  let related = tip.items;
+  if (related.length === 0 && tip.categoryIds.length > 0) {
+    const byCategory = await Promise.all(
+      tip.categoryIds.map((categoryId) => getProducts({ categoryId, limit: 8 }).then((r) => r.items)),
+    );
+    const seen = new Set<string>();
+    related = byCategory
+      .flat()
+      .filter((p) => {
+        if (seen.has(p.productId)) return false;
+        seen.add(p.productId);
+        return true;
+      })
+      .slice(0, 8);
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-card bg-surface p-6 sm:p-8">
-        {tip.category && (
-          <span
-            className="mb-3 inline-block w-fit rounded-md px-2.5 py-1 text-sm font-semibold"
-            style={{ backgroundColor: `${hue}22`, color: hue }}
-          >
-            {tip.category}
-          </span>
+        {tip.categories.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {tip.categories.map((category) => {
+              const categoryHue = CATEGORY_HUE[category] || DEFAULT_HUE;
+              return (
+                <span
+                  key={category}
+                  className="inline-block w-fit rounded-md px-2.5 py-1 text-sm font-semibold"
+                  style={{ backgroundColor: `${categoryHue}22`, color: categoryHue }}
+                >
+                  {category}
+                </span>
+              );
+            })}
+          </div>
         )}
         <h1 className="font-display text-2xl leading-snug sm:text-3xl">{tip.title}</h1>
         {tip.description && <p className="mt-3 text-muted">{tip.description}</p>}

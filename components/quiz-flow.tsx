@@ -42,6 +42,31 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
     setArr(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   }
 
+  // Deselecting a problem (going back and unpicking "চভচ", say) only ever
+  // removed its key from `problems` — any sub-category the customer had
+  // picked under it (e.g. "0:0") stayed in `subs` forever, since nothing
+  // else ever pruned it. Its own toggle button then vanishes from the subs
+  // step (only subs of currently-selected problems render there), so there
+  // was no way left to un-pick it — yet `groups` still walked the whole
+  // `subs` array and kept showing it in the results. Same dangling-child
+  // problem one level down for a sub's own sub-sub-categories.
+  function toggleProblem(pk: string) {
+    const wasSelected = problems.includes(pk);
+    toggle(problems, setProblems, pk);
+    if (wasSelected) {
+      setSubs((prev) => prev.filter((s) => !s.startsWith(pk + ":")));
+      setSubSubs((prev) => prev.filter((s) => !s.startsWith(pk + ":")));
+    }
+  }
+
+  function toggleSub(key: string) {
+    const wasSelected = subs.includes(key);
+    toggle(subs, setSubs, key);
+    if (wasSelected) {
+      setSubSubs((prev) => prev.filter((s) => !s.startsWith(key + ":")));
+    }
+  }
+
   function addToCartFrom(p: PublicProduct) {
     add({ productId: p.productId, slug: p.slug, name: p.name, image: p.thumbnailUrl, price: p.price }, 1);
   }
@@ -162,7 +187,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => toggle(problems, setProblems, key)}
+                  onClick={() => toggleProblem(key)}
                   aria-pressed={problems.includes(key)}
                   className={`rounded-xl border p-3 text-left ${
                     problems.includes(key) ? "border-leaf bg-leaf-soft" : "border-line"
@@ -202,7 +227,7 @@ export function QuizFlow({ onFinish }: { onFinish?: () => void } = {}) {
                       <button
                         key={key}
                         type="button"
-                        onClick={() => toggle(subs, setSubs, key)}
+                        onClick={() => toggleSub(key)}
                         aria-pressed={subs.includes(key)}
                         className={`rounded-xl border p-3 text-left text-sm font-medium ${
                           subs.includes(key) ? "border-leaf bg-leaf-soft" : "border-line"

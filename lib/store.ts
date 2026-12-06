@@ -388,12 +388,13 @@ export function getReviews(): Promise<Review[]> {
 
 export interface HealthTip {
   title: string;
-  // null when not linked, or when the linked category is no longer
-  // published on this channel.
-  category: string | null;
-  // Set only alongside `category` above — usable to fetch real products
-  // from this same category for the detail page's "এই সমস্যায় কাজে লাগবে" row.
-  categoryId: string | null;
+  // Resolved category names — a category that's since been
+  // unpublished/deleted just drops out of this list, same honesty rule the
+  // single-category version had.
+  categories: string[];
+  // Parallel to `categories` above — usable to fetch real products from
+  // these same categories for the detail page's "এই সমস্যায় কাজে লাগবে" row.
+  categoryIds: string[];
   readMinutes: number | null;
   description: string;
   points: string[];
