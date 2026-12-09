@@ -30,16 +30,41 @@ export function HeroBanner({
   slides: HeroSlide[];
 }) {
   const [index, setIndex] = useState(0);
+  // Every step slides right-to-left, last slide included: a clone of slide 0
+  // is appended after the real last slide, so the strip can keep sliding
+  // the same direction past it instead of reversing back. Once that clone
+  // has fully slid into view, the index snaps back to the real 0 with the
+  // transition briefly switched off — same pixels, so the snap is invisible.
+  const [instant, setInstant] = useState(false);
+  const loop = slides.length > 1 ? [...slides, slides[0]] : slides;
 
   useEffect(() => {
     if (slides.length <= 1) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000);
+    const t = setInterval(() => setIndex((i) => i + 1), 5000);
     return () => clearInterval(t);
   }, [slides.length]);
 
+  useEffect(() => {
+    if (slides.length > 1 && index === slides.length) {
+      const t = setTimeout(() => {
+        setInstant(true);
+        setIndex(0);
+      }, 700);
+      return () => clearTimeout(t);
+    }
+  }, [index, slides.length]);
+
+  useEffect(() => {
+    if (!instant) return;
+    const raf = requestAnimationFrame(() => setInstant(false));
+    return () => cancelAnimationFrame(raf);
+  }, [instant]);
+
+  const activeIndex = slides.length > 0 ? index % slides.length : 0;
+
   // Each slide can override title/description/coupon independently — any
   // field it leaves unset falls back to the storefront's default.
-  const active = slides[index] as HeroSlide | undefined;
+  const active = slides[activeIndex] as HeroSlide | undefined;
   const title = active?.title || defaultTitle;
   const description = active?.description || defaultDescription;
   const coupon = active ? (active.coupon ?? defaultCoupon) : defaultCoupon;
@@ -49,10 +74,10 @@ export function HeroBanner({
       {slides.length > 0 && (
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
-            className="flex h-full transition-transform duration-700 ease-in-out"
+            className={`flex h-full ease-in-out ${instant ? "" : "transition-transform duration-700"}`}
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            {slides.map((s, i) => (
+            {loop.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded slideshow image
               <img
                 key={s.image + i}
@@ -89,8 +114,11 @@ export function HeroBanner({
               key={s.image + i}
               type="button"
               aria-label={`স্লাইড ${i + 1}`}
-              onClick={() => setIndex(i)}
-              className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/50"}`}
+              onClick={() => {
+                setInstant(false);
+                setIndex(i);
+              }}
+              className={`h-1.5 rounded-full transition-all ${i === activeIndex ? "w-5 bg-white" : "w-1.5 bg-white/50"}`}
             />
           ))}
         </div>
