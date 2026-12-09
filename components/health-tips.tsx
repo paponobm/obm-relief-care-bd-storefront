@@ -1,7 +1,11 @@
+"use client";
+
+import { useRef, useState } from "react";
 import Link from "next/link";
 import type { HealthTip } from "@/lib/store";
 import { CATEGORY_HUE } from "@/lib/product-art";
 import { bn } from "@/lib/bn-digits";
+import { ScrollRow, type ScrollRowHandle } from "@/components/scroll-row";
 
 const DEFAULT_HUE = "#1F7A3A";
 
@@ -46,18 +50,47 @@ function HealthTipCard({ tip, index }: { tip: HealthTip; index: number }) {
 // "স্বাস্থ্য টিপস" — admin-entered articles (Settings → Health Tips). Empty
 // means the section doesn't render — same honesty rule as Reviews/FlashDeal.
 export function HealthTips({ tips }: { tips: HealthTip[] }) {
+  const scrollRef = useRef<ScrollRowHandle>(null);
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
+
   if (tips.length === 0) return null;
 
   return (
     <section id="health-tips" className="mt-5">
-      <h2 className="mb-3 font-bold text-2xl">
-        স্বাস্থ্য <span className="text-leaf">টিপস</span>
-      </h2>
-      <div className=" flex gap-3 overflow-x-auto pb-3">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-bold text-2xl">
+          স্বাস্থ্য <span className="text-leaf">টিপস</span>
+        </h2>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label="পেছনে স্ক্রল করুন"
+            disabled={!canScroll.left}
+            onClick={() => scrollRef.current?.scrollPrev()}
+            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-leaf transition-colors hover:bg-leaf-soft disabled:pointer-events-none disabled:opacity-30"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label="সামনে স্ক্রল করুন"
+            disabled={!canScroll.right}
+            onClick={() => scrollRef.current?.scrollNext()}
+            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-leaf transition-colors hover:bg-leaf-soft disabled:pointer-events-none disabled:opacity-30"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <ScrollRow ref={scrollRef} onCanScrollChange={setCanScroll}>
         {tips.map((t, i) => (
           <HealthTipCard key={i} tip={t} index={i} />
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 }

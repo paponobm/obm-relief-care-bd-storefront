@@ -10,6 +10,7 @@ import { getProduct, type PublicProduct } from "@/lib/store";
 import { getRecentlyViewedSlugs } from "@/lib/recently-viewed";
 import { bn } from "@/lib/bn-digits";
 import { Spinner } from "./spinner";
+import { ScrollRow } from "./scroll-row";
 
 // Image on the left, name/price/buy-control on the right — this section's
 // own card design, deliberately separate from ProductDealCard (which stays
@@ -120,13 +121,13 @@ export function RecentlyViewed() {
       <h2 className="mb-3 font-bold text-2xl">
         সম্প্রতি <span className="text-leaf">দেখেছেন</span>
       </h2>
-      <div className="flex gap-3 overflow-x-auto pb-3">
+      <ScrollRow bar>
         {items.map((p) => (
           <div key={p.productId} className="w-[260px] shrink-0 sm:w-[300px]">
             <RecentlyViewedCard product={p} list={items ?? undefined} />
           </div>
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 }
