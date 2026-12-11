@@ -73,6 +73,10 @@ export interface ChannelConfig {
   logoUrl: string | null;
   heroCoupon: { label: string; code: string } | null;
   heroSlides: HeroSlide[];
+  // Whole-section on/off switch (Settings → Logo & Banner) — off hides the
+  // hero banner regardless of heroSlides/heroCoupon; missing/undefined
+  // (older fetch of this type) is treated as on by the page that reads it.
+  heroBannerEnabled: boolean;
   trustBadges: TrustBadge[];
   comboBanners: ComboBannerConfig[];
   customerCarePhone: string | null;

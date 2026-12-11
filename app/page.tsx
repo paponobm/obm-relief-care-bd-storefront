@@ -26,12 +26,14 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <HeroBanner
-        defaultTitle=""
-        defaultDescription=""
-        defaultCoupon={channel?.heroCoupon ?? null}
-        slides={channel?.heroSlides ?? []}
-      />
+      {(channel?.heroBannerEnabled ?? true) && (
+        <HeroBanner
+          defaultTitle=""
+          defaultDescription=""
+          defaultCoupon={channel?.heroCoupon ?? null}
+          slides={channel?.heroSlides ?? []}
+        />
+      )}
 
       <TrustStrip badges={channel?.trustBadges ?? []} />
 

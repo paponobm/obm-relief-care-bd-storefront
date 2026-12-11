@@ -65,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     logoUrl: null,
     heroCoupon: null,
     heroSlides: [],
+    heroBannerEnabled: true,
     trustBadges: [],
     comboBanners: [],
     customerCarePhone: null,
